@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -94,6 +94,21 @@ export default function StatsScreen() {
         <Txt v="headline">{title}</Txt>
         <IconButton label="Período seguinte" onPress={() => move(1)} size={36}><ChevronRight size={20} color={t.text} /></IconButton>
       </View>
+
+      {period === 'month' && sums[0].alerts.length > 0 ? (
+        <Card style={{ marginTop: space.md, backgroundColor: t.warningSoft }}>
+          {sums[0].alerts.map((al) => (
+            <View key={al.id} style={{ flexDirection: 'row', marginBottom: 6 }}>
+              <TriangleAlert size={16} color={t.warning} style={{ marginTop: 2, marginRight: 8 }} />
+              <View style={{ flex: 1 }}>
+                <Txt v="subhead" style={{ fontWeight: '600' }}>{al.title}</Txt>
+                <Txt v="footnote" secondary>{al.detail}</Txt>
+              </View>
+            </View>
+          ))}
+          <Txt v="caption" tertiary>Alertas informativos (marcados com um ponto laranja no calendário), com base nos limites definidos em Definições › Alertas.</Txt>
+        </Card>
+      ) : null}
 
       {empty ? (
         <Card style={{ marginTop: space.md }}>

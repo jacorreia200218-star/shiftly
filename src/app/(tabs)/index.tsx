@@ -1,22 +1,21 @@
 import { router } from 'expo-router';
 import {
   CalendarClock, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, CopyPlus, Ellipsis, ListChecks,
-  TriangleAlert, Undo2, X,
+  Undo2, X,
 } from 'lucide-react-native';
 import React, { useCallback, useMemo, useState } from 'react';
-import { PanResponder, Pressable, ScrollView, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { PanResponder, Pressable, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatDate, formatMinutes, MONTHS_PT, parseISO, shiftMonth, todayISO } from '@/domain/dates';
-import { formatMoney } from '@/domain/money';
+import { formatDate, MONTHS_PT, parseISO, shiftMonth, todayISO } from '@/domain/dates';
 import type { ISODate } from '@/domain/types';
 import { MonthGrid } from '@/features/calendar/MonthGrid';
 import { MonthPicker } from '@/features/calendar/MonthPicker';
 import { QuickShiftBar } from '@/features/shifts/QuickShiftBar';
 import { actions, useApp, useEntriesByDate, useHolidays, useMonthSummary, useTypeMap } from '@/state';
 import { useUI } from '@/state/ui';
-import { Button, Card, haptic, IconButton, ProgressBar, Txt } from '@/ui/components';
+import { Button, haptic, IconButton, Txt } from '@/ui/components';
 import { Sheet, SheetAction } from '@/ui/Sheet';
 import { radius, space, useTheme } from '@/ui/theme';
 import { toast } from '@/ui/toast';
@@ -34,6 +33,7 @@ export default function CalendarScreen() {
   const today = todayISO();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [gridHeight, setGridHeight] = useState(0);
 
   const go = useCallback((delta: number) => {
     const n = shiftMonth(useUI.getState().month.y, useUI.getState().month.m, delta);
@@ -84,8 +84,6 @@ export default function CalendarScreen() {
   };
 
   const isCurrentMonth = parseISO(today).y === y && parseISO(today).m === m;
-  const h = summary.hours;
-  const ref = h.referenceMinutes;
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
@@ -129,66 +127,22 @@ export default function CalendarScreen() {
         )}
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: mode === 'select' ? 200 : space.xxl }} {...pan.panHandlers}>
-        <MonthGrid
-          year={y} month={m} today={today} byDate={byDate} types={types} holidays={holidays}
-          selected={selectedSet} alertDates={alertDates} onPressDay={onPressDay} onLongPressDay={onLongPressDay}
-        />
+      {mode === 'normal' && hasDemo ? (
+        <Pressable onPress={() => router.push('/settings/data')} style={{ marginHorizontal: space.lg, marginBottom: space.sm, paddingVertical: 6, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: t.accentSoft }}>
+          <Txt v="caption" color={t.accent}>Dados de exemplo — toque para remover</Txt>
+        </Pressable>
+      ) : null}
 
-        {mode === 'normal' ? (
-          <Animated.View entering={FadeInDown.duration(250)} style={{ paddingHorizontal: space.lg }}>
-            {hasDemo ? (
-              <Pressable onPress={() => router.push('/settings/data')} style={{ marginTop: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: t.accentSoft }}>
-                <Txt v="footnote" color={t.accent}>Está a ver dados de exemplo. Toque para os remover nas definições.</Txt>
-              </Pressable>
-            ) : null}
-
-            {/* Resumo rápido */}
-            <Card style={{ marginTop: space.lg }} onPress={() => router.navigate('/earnings')} accessibilityLabel="Ver rendimentos do mês">
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <View>
-                  <Txt v="footnote" secondary>Horas trabalhadas</Txt>
-                  <Txt v="title" style={{ fontVariant: ['tabular-nums'] }}>
-                    {formatMinutes(h.workedMinutes)}
-                    {ref > 0 ? <Txt v="callout" secondary> / {formatMinutes(ref)}</Txt> : null}
-                  </Txt>
-                </View>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Txt v="footnote" secondary>Estimativa bruta</Txt>
-                  <Txt v="title" style={{ fontVariant: ['tabular-nums'] }}>{formatMoney(summary.salary.grossCents)}</Txt>
-                </View>
-              </View>
-              {ref > 0 ? <View style={{ marginTop: space.md }}><ProgressBar value={h.workedMinutes} max={ref} /></View> : null}
-              <View style={{ flexDirection: 'row', marginTop: space.md }}>
-                <MiniStat label="Dias trab." value={String(h.workedDays)} />
-                <MiniStat label="Folgas" value={String(h.categoryDays.off)} />
-                <MiniStat label="Noites" value={String(h.nightShifts)} />
-                <MiniStat label="Sem registo" value={String(h.unknownDays)} />
-              </View>
-            </Card>
-
-            {summary.alerts.length > 0 ? (
-              <Card style={{ marginTop: space.md, backgroundColor: t.warningSoft }}>
-                {summary.alerts.slice(0, 4).map((a) => (
-                  <View key={a.id} style={{ flexDirection: 'row', marginBottom: 6 }}>
-                    <TriangleAlert size={16} color={t.warning} style={{ marginTop: 2, marginRight: 8 }} />
-                    <View style={{ flex: 1 }}>
-                      <Txt v="subhead" style={{ fontWeight: '600' }}>{a.title}</Txt>
-                      <Txt v="footnote" secondary>{a.detail}</Txt>
-                    </View>
-                  </View>
-                ))}
-                <Txt v="caption" tertiary>Alertas informativos, com base nos limites definidos em Definições › Alertas.</Txt>
-              </Card>
-            ) : null}
-
-            <Legend />
-            <Txt v="caption" tertiary center style={{ marginTop: space.md }}>
-              Toque num dia para registar · mantenha premido para selecionar vários
-            </Txt>
-          </Animated.View>
+      {/* O calendário ocupa todo o espaço disponível */}
+      <View style={{ flex: 1 }} onLayout={(e) => setGridHeight(e.nativeEvent.layout.height)} {...pan.panHandlers}>
+        {gridHeight > 0 ? (
+          <MonthGrid
+            year={y} month={m} today={today} byDate={byDate} types={types} holidays={holidays}
+            selected={selectedSet} alertDates={alertDates} onPressDay={onPressDay} onLongPressDay={onLongPressDay}
+            availableHeight={gridHeight - (mode === 'select' ? 170 : 0) - space.sm}
+          />
         ) : null}
-      </ScrollView>
+      </View>
 
       {mode === 'select' ? (
         <QuickShiftBar
@@ -217,34 +171,6 @@ export default function CalendarScreen() {
         <SheetAction icon={<CalendarClock size={20} color={t.accent} />} label="Ir para hoje" onPress={() => { setMenuOpen(false); setMonth(parseISO(today).y, parseISO(today).m); }} />
         <SheetAction icon={<X size={20} color={t.textSecondary} />} label="Cancelar" onPress={() => setMenuOpen(false)} />
       </Sheet>
-    </View>
-  );
-}
-
-function MiniStat({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={{ flex: 1 }} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Txt v="headline" style={{ fontVariant: ['tabular-nums'] }}>{value}</Txt>
-      <Txt v="caption" secondary>{label}</Txt>
-    </View>
-  );
-}
-
-function Legend() {
-  const t = useTheme();
-  const types = useApp((s) => s.shiftTypes);
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: space.lg, justifyContent: 'center' }}>
-      {types.filter((x) => !x.archived).map((x) => (
-        <View key={x.id} style={{ flexDirection: 'row', alignItems: 'center', marginRight: space.md, marginBottom: 6 }}>
-          <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: x.color, marginRight: 4 }} />
-          <Txt v="caption" secondary>{x.abbreviation} {x.name}</Txt>
-        </View>
-      ))}
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
-        <View style={{ width: 10, height: 10, borderRadius: 3, borderWidth: 1, borderStyle: 'dashed', borderColor: t.textTertiary, marginRight: 4 }} />
-        <Txt v="caption" secondary>Sem informação</Txt>
-      </View>
     </View>
   );
 }

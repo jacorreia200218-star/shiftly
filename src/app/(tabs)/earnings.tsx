@@ -32,7 +32,7 @@ export default function EarningsScreen() {
   );
 
   return (
-    <Screen header={<LargeTitle title="Rendimentos" />}>
+    <Screen header={<LargeTitle title="Pagamentos" />}>
       <MonthSwitcher />
 
       {/* Cartão principal */}

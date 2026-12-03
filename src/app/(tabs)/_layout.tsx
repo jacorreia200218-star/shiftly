@@ -18,7 +18,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Calendário', tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} /> }} />
       <Tabs.Screen name="stats" options={{ title: 'Estatísticas', tabBarIcon: ({ color, size }) => <ChartColumn color={color} size={size} /> }} />
-      <Tabs.Screen name="earnings" options={{ title: 'Rendimentos', tabBarIcon: ({ color, size }) => <Wallet color={color} size={size} /> }} />
+      <Tabs.Screen name="earnings" options={{ title: 'Pagamentos', tabBarIcon: ({ color, size }) => <Wallet color={color} size={size} /> }} />
       <Tabs.Screen name="settings" options={{ title: 'Definições', tabBarIcon: ({ color, size }) => <Settings color={color} size={size} /> }} />
     </Tabs>
   );
