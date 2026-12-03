@@ -2,7 +2,20 @@
 
 Aplicação iOS (React Native + Expo) para organizar turnos, contar horas e estimar o salário mensal. Funciona sem internet; todos os dados ficam no iPhone (SQLite).
 
-## Experimentar no iPhone
+## Usar no iPhone sem computador (versão web)
+
+A cada envio para `main`, o GitHub publica automaticamente a versão web em
+**https://jacorreia200218-star.github.io/shiftly/**
+
+1. Abrir o link no **Safari** do iPhone.
+2. Tocar em **Partilhar › Adicionar ao ecrã principal**.
+3. Abrir o Shiftly a partir do ícone (ecrã inteiro, como uma app).
+
+Notas da versão web: os dados ficam guardados no Safari deste iPhone (não no SQLite);
+não há notificações; o PDF é gerado pela janela de impressão. Faça um backup JSON de vez em quando
+(Definições › Backup e exportação).
+
+## Experimentar a app nativa no iPhone
 
 **Opção rápida — Expo Go (sem conta Apple):**
 

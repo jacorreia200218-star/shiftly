@@ -25,7 +25,12 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Shiftly",
+      "shortName": "Shiftly",
+      "themeColor": "#F2F2F7",
+      "backgroundColor": "#F2F2F7"
     },
     "plugins": [
       "expo-router",
@@ -40,7 +45,8 @@
       ]
     ],
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": false,
+      "baseUrl": "/shiftly"
     }
   }
 }
