@@ -6,7 +6,7 @@ import { formatLongDate, monthGrid, parseISO, WEEKDAYS_SHORT_PT } from '@/domain
 import { HolidayCalendar } from '@/domain/holidays';
 import type { ISODate, ShiftEntry, ShiftType } from '@/domain/types';
 import { Txt } from '@/ui/components';
-import { radius, shiftTextColor, space, tint, useTheme, type Theme } from '@/ui/theme';
+import { shiftTextColor, space, tint, useTheme, type Theme } from '@/ui/theme';
 
 interface Props {
   year: number;
@@ -23,25 +23,25 @@ interface Props {
   availableHeight?: number;
 }
 
-const GAP = 4;
+const GAP = 5;
 
 export function MonthGrid(p: Props) {
   const t = useTheme();
   const { width } = useWindowDimensions();
-  const gridWidth = Math.min(width, 560) - space.md * 2;
+  const gridWidth = Math.min(width, 560) - space.md * 2 - 4;
   const cell = Math.floor((gridWidth - GAP * 6) / 7);
   const weeks = useMemo(() => monthGrid(p.year, p.month), [p.year, p.month]);
-  const WEEKDAY_ROW = 22;
+  const WEEKDAY_ROW = 28;
   const cellHeight = p.availableHeight
     ? Math.max(56, Math.floor((p.availableHeight - WEEKDAY_ROW - GAP * weeks.length) / weeks.length))
     : Math.max(56, Math.min(74, Math.round(cell * 1.18)));
 
   return (
-    <View style={{ paddingHorizontal: space.md, alignSelf: 'center' }}>
-      <View style={{ flexDirection: 'row', marginBottom: 6 }}>
+    <View style={{ paddingHorizontal: space.md + 2, alignSelf: 'center' }}>
+      <View style={{ flexDirection: 'row', marginBottom: 12 }}>
         {WEEKDAYS_SHORT_PT.map((w, i) => (
-          <Txt key={w} v="caption" center color={i >= 5 ? t.textSecondary : t.textTertiary} style={{ width: cell, marginRight: i < 6 ? GAP : 0 }}>
-            {w}
+          <Txt key={w} v="caption" center color={t.textTertiary} style={{ width: cell, marginRight: i < 6 ? GAP : 0, fontSize: 11, letterSpacing: 0.8, opacity: i >= 5 ? 0.7 : 1 }}>
+            {w.toUpperCase()}
           </Txt>
         ))}
       </View>
@@ -91,7 +91,7 @@ const DayCell = memo(function DayCell({ date, entries, types, isToday, holidayNa
   const big = height >= 84;
   const list = entries ?? [];
   const first = list[0] ? types.get(list[0].shiftTypeId) : undefined;
-  const bg = first ? tint(first.color, t.dark ? 0.35 : 0.24, t.dark) : t.unknownDay;
+  const bg = first ? tint(first.color, t.dark ? 0.24 : 0.15, t.dark) : t.surface;
   const fg = first ? shiftTextColor(first.color, t.dark) : t.textTertiary;
   const label = list.length === 0
     ? `${formatLongDate(date)}, sem informação`
@@ -106,24 +106,25 @@ const DayCell = memo(function DayCell({ date, entries, types, isToday, holidayNa
       accessibilityLabel={`${label}${holidayName ? `, feriado: ${holidayName}` : ''}${isToday ? ', hoje' : ''}`}
       accessibilityState={{ selected }}
       style={({ pressed }) => [{
-        flex: 1, borderRadius: radius.md, backgroundColor: bg, paddingTop: big ? 8 : 5, alignItems: 'center',
-        borderWidth: isToday || selected ? 2 : list.length === 0 ? 1 : 0,
-        borderColor: selected ? t.accent : isToday ? t.todayRing : t.separator,
-        borderStyle: list.length === 0 && !isToday && !selected ? 'dashed' : 'solid',
-        opacity: pressed ? 0.7 : 1,
+        flex: 1, borderRadius: 14, backgroundColor: selected && !first ? t.accentSoft : bg, paddingTop: big ? 8 : 5, alignItems: 'center',
+        borderWidth: selected ? 1.5 : 0,
+        borderColor: t.accent,
+        opacity: pressed ? 0.6 : 1,
         transform: [{ scale: pressed ? 0.96 : 1 }],
       }]}
     >
-      <Text style={{ fontSize: big ? 14 : 13, fontWeight: isToday ? '700' : '500', color: holidayName ? t.danger : first ? fg : t.textSecondary, fontVariant: ['tabular-nums'] }}>
-        {day}
-      </Text>
+      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? t.accent : 'transparent' }}>
+        <Text style={{ fontSize: 13, fontWeight: isToday ? '700' : first ? '600' : '400', color: isToday ? '#FFFFFF' : holidayName ? t.danger : first ? fg : t.textSecondary, fontVariant: ['tabular-nums'] }}>
+          {day}
+        </Text>
+      </View>
       {first ? (
         <>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: big ? 6 : 2, fontSize: (first.abbreviation.length > 3 ? 12 : 15) + (big ? 3 : 0), fontWeight: '700', color: fg, paddingHorizontal: 2 }}>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: big ? 4 : 1, fontSize: (first.abbreviation.length > 3 ? 12 : 15) + (big ? 2 : 0), fontWeight: '600', letterSpacing: -0.2, color: fg, paddingHorizontal: 2 }}>
             {first.abbreviation}
           </Text>
           {big && list[0].periods.length ? (
-            <Text numberOfLines={2} style={{ marginTop: 3, fontSize: 10, fontWeight: '500', color: fg, opacity: 0.8, textAlign: 'center', fontVariant: ['tabular-nums'] }}>
+            <Text numberOfLines={2} style={{ marginTop: 3, fontSize: 10, fontWeight: '400', color: fg, opacity: 0.65, textAlign: 'center', fontVariant: ['tabular-nums'] }}>
               {list[0].periods[0].start.replace(':00', 'h')}{'\n'}{list[0].periods[list[0].periods.length - 1].end.replace(':00', 'h')}
             </Text>
           ) : null}
@@ -134,7 +135,7 @@ const DayCell = memo(function DayCell({ date, entries, types, isToday, holidayNa
           <Text style={{ fontSize: 9, fontWeight: '700', color: bg }}>{list.length}</Text>
         </View>
       ) : null}
-      {hasAlert ? <View style={{ position: 'absolute', bottom: 5, width: 5, height: 5, borderRadius: 3, backgroundColor: t.warning }} /> : null}
+      {hasAlert ? <View style={{ position: 'absolute', top: 7, left: 7, width: 5, height: 5, borderRadius: 3, backgroundColor: t.warning }} /> : null}
       {selected ? (
         <View style={{ position: 'absolute', bottom: 3, right: 3, width: 16, height: 16, borderRadius: 8, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Check size={11} color="#fff" strokeWidth={3} />

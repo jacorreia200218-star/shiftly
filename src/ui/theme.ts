@@ -23,15 +23,15 @@ export interface Theme {
 
 const light: Theme = {
   dark: false,
-  bg: '#F2F2F7',
+  bg: '#F7F7F9',
   surface: '#FFFFFF',
-  surfaceAlt: '#F7F7FA',
-  text: '#1C1C1E',
-  textSecondary: '#6B6B70',
-  textTertiary: '#A1A1A6',
-  separator: '#E5E5EA',
-  accent: '#5E5CE6',
-  accentSoft: '#EEEDFD',
+  surfaceAlt: '#F3F3F6',
+  text: '#18181B',
+  textSecondary: '#71717A',
+  textTertiary: '#A8A8B0',
+  separator: '#EDEDF0',
+  accent: '#5B5BD6',
+  accentSoft: '#EFEFFC',
   danger: '#E5484D',
   warning: '#C27C0E',
   warningSoft: '#FFF6E5',
@@ -66,19 +66,19 @@ export function useTheme(): Theme {
   return isDark ? dark : light;
 }
 
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
-export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 };
+export const space = { xs: 4, sm: 8, md: 12, lg: 20, xl: 28, xxl: 40 };
+export const radius = { sm: 8, md: 12, lg: 18, xl: 22, pill: 999 };
 
 export const type = {
-  largeTitle: { fontSize: 32, fontWeight: '700' as const, letterSpacing: 0.3 },
-  title: { fontSize: 22, fontWeight: '700' as const },
-  headline: { fontSize: 17, fontWeight: '600' as const },
-  body: { fontSize: 17, fontWeight: '400' as const },
+  largeTitle: { fontSize: 32, fontWeight: '700' as const, letterSpacing: -0.6 },
+  title: { fontSize: 20, fontWeight: '600' as const, letterSpacing: -0.3 },
+  headline: { fontSize: 16, fontWeight: '600' as const, letterSpacing: -0.2 },
+  body: { fontSize: 16, fontWeight: '400' as const, letterSpacing: -0.1 },
   callout: { fontSize: 15, fontWeight: '400' as const },
   subhead: { fontSize: 14, fontWeight: '400' as const },
   footnote: { fontSize: 13, fontWeight: '400' as const },
   caption: { fontSize: 12, fontWeight: '500' as const },
-  money: { fontSize: 40, fontWeight: '700' as const, letterSpacing: -0.5, fontVariant: ['tabular-nums' as const] },
+  money: { fontSize: 44, fontWeight: '600' as const, letterSpacing: -1.2, fontVariant: ['tabular-nums' as const] },
 };
 
 /** Cor de fundo suave a partir da cor do turno (mistura com branco/preto). */

@@ -63,9 +63,9 @@ export function Screen({ children, scroll = true, padded = true, contentStyle, h
 export function LargeTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ paddingTop: insets.top + space.md, paddingHorizontal: space.lg, paddingBottom: space.md, flexDirection: 'row', alignItems: 'flex-end' }}>
+    <View style={{ paddingTop: insets.top + space.lg, paddingHorizontal: space.lg, paddingBottom: space.lg, flexDirection: 'row', alignItems: 'flex-end' }}>
       <View style={{ flex: 1 }}>
-        {subtitle ? <Txt v="footnote" secondary style={{ textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>{subtitle}</Txt> : null}
+        {subtitle ? <Txt v="caption" tertiary style={{ textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>{subtitle}</Txt> : null}
         <Txt v="largeTitle" accessibilityLabel={title}>{title}</Txt>
       </View>
       {right}
@@ -94,7 +94,7 @@ export function Section({ title, footer, children, style }: { title?: string; fo
   const items = React.Children.toArray(children).filter(Boolean);
   return (
     <View style={[{ marginTop: space.xl }, style]}>
-      {title ? <Txt v="footnote" secondary style={styles.sectionTitle}>{title.toUpperCase()}</Txt> : null}
+      {title ? <Txt v="caption" tertiary style={styles.sectionTitle}>{title.toUpperCase()}</Txt> : null}
       <View style={{ backgroundColor: t.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
         {items.map((child, i) => (
           <View key={i}>
@@ -103,7 +103,7 @@ export function Section({ title, footer, children, style }: { title?: string; fo
           </View>
         ))}
       </View>
-      {footer ? <Txt v="footnote" secondary style={{ marginTop: space.sm, marginHorizontal: space.lg }}>{footer}</Txt> : null}
+      {footer ? <Txt v="footnote" tertiary style={{ marginTop: space.sm, marginHorizontal: space.lg, lineHeight: 18 }}>{footer}</Txt> : null}
     </View>
   );
 }
@@ -121,7 +121,7 @@ export function Row({ label, value, onPress, left, right, detail, destructive, c
         {detail ? <Txt v="footnote" secondary style={{ marginTop: 2 }}>{detail}</Txt> : null}
       </View>
       {value !== undefined ? <Txt secondary numberOfLines={1} style={{ marginLeft: space.sm, maxWidth: '55%', textAlign: 'right' }}>{value}</Txt> : null}
-      {(chevron ?? !!onPress) && !destructive && !right ? <ChevronRight size={18} color={t.textTertiary} style={{ marginLeft: 4 }} /> : null}
+      {(chevron ?? !!onPress) && !destructive && !right ? <ChevronRight size={17} strokeWidth={1.75} color={t.textTertiary} style={{ marginLeft: 6 }} /> : null}
     </>
   );
   if (!onPress) return <View style={styles.row}>{main}{right}</View>;
@@ -256,7 +256,7 @@ export function IconButton({ onPress, children, label, style, size = 40 }: {
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={6}
-      style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.separator : t.surface }, style]}
+      style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.surfaceAlt : 'transparent' }, style]}
     >
       {children}
     </Pressable>
@@ -268,7 +268,7 @@ export function Segmented<T extends string>({ options, value, onChange, style }:
 }) {
   const t = useTheme();
   return (
-    <View style={[{ flexDirection: 'row', backgroundColor: t.dark ? t.surfaceAlt : '#E4E4EA', borderRadius: radius.md, padding: 2 }, style]} accessibilityRole="tablist">
+    <View style={[{ flexDirection: 'row', backgroundColor: t.dark ? t.surfaceAlt : '#EEEEF2', borderRadius: radius.md, padding: 3 }, style]} accessibilityRole="tablist">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -277,9 +277,9 @@ export function Segmented<T extends string>({ options, value, onChange, style }:
             onPress={() => { haptic(); onChange(o.value); }}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            style={[{ flex: 1, paddingVertical: 7, borderRadius: radius.md - 2, alignItems: 'center' }, active && { backgroundColor: t.dark ? '#636366' : '#FFFFFF', ...styles.shadowSm }]}
+            style={[{ flex: 1, paddingVertical: 8, borderRadius: radius.md - 3, alignItems: 'center' }, active && { backgroundColor: t.dark ? '#636366' : '#FFFFFF', ...styles.shadowSm }]}
           >
-            <Txt v="subhead" style={{ fontWeight: active ? '600' : '500' }}>{o.label}</Txt>
+            <Txt v="subhead" color={active ? t.text : t.textSecondary} style={{ fontWeight: active ? '600' : '500' }}>{o.label}</Txt>
           </Pressable>
         );
       })}
@@ -289,12 +289,12 @@ export function Segmented<T extends string>({ options, value, onChange, style }:
 
 // ---------------------------------------------------------------- Visualização
 
-export function ProgressBar({ value, max, color, height = 8 }: { value: number; max: number; color?: string; height?: number }) {
+export function ProgressBar({ value, max, color, height = 6 }: { value: number; max: number; color?: string; height?: number }) {
   const t = useTheme();
   const pct = max > 0 ? Math.min(1, value / max) : 0;
   const anim = useAnimatedStyle(() => ({ width: withTiming(`${pct * 100}%`, { duration: 450 }) }), [pct]);
   return (
-    <View style={{ height, borderRadius: height, backgroundColor: t.dark ? t.surfaceAlt : '#ECECF1', overflow: 'hidden' }}
+    <View style={{ height, borderRadius: height, backgroundColor: t.dark ? t.surfaceAlt : '#F0F0F3', overflow: 'hidden' }}
       accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}>
       <Animated.View style={[{ height, borderRadius: height, backgroundColor: color ?? t.accent }, anim]} />
     </View>
@@ -304,8 +304,8 @@ export function ProgressBar({ value, max, color, height = 8 }: { value: number; 
 export function Stat({ label, value, hint, style }: { label: string; value: string; hint?: string; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{ flex: 1 }, style]} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Txt v="footnote" secondary>{label}</Txt>
-      <Txt v="title" style={{ marginTop: 2, fontVariant: ['tabular-nums'] }}>{value}</Txt>
+      <Txt v="footnote" tertiary>{label}</Txt>
+      <Txt v="title" style={{ marginTop: 4, fontWeight: '500', fontVariant: ['tabular-nums'] }}>{value}</Txt>
       {hint ? <Txt v="caption" tertiary style={{ marginTop: 2 }}>{hint}</Txt> : null}
     </View>
   );
@@ -346,11 +346,12 @@ export const styles = StyleSheet.create({
   card: {
     borderRadius: radius.xl,
     padding: space.lg,
+    paddingVertical: space.lg + 2,
   },
-  sectionTitle: { marginLeft: space.lg, marginBottom: space.sm, letterSpacing: 0.3 },
-  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingVertical: 13, minHeight: 50 },
-  button: { height: 50, borderRadius: radius.md + 2, paddingHorizontal: space.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { marginLeft: space.lg, marginBottom: space.sm + 2, letterSpacing: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingVertical: 15, minHeight: 54 },
+  button: { height: 52, borderRadius: radius.lg, paddingHorizontal: space.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   shadowSm: {
-    shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1,
+    shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 1 }, elevation: 1,
   },
 });

@@ -37,14 +37,14 @@ export default function EarningsScreen() {
 
       {/* Cartão principal */}
       <Animated.View entering={FadeIn}>
-        <Card style={{ marginTop: space.md, paddingVertical: space.xl }}>
-          <Txt v="caption" secondary style={{ letterSpacing: 1 }}>RENDIMENTO ESTIMADO</Txt>
-          <Txt v="money" style={{ marginTop: space.xs }} accessibilityLabel={`Rendimento bruto estimado: ${formatMoney(sal.grossCents)}`}>
+        <Card style={{ marginTop: space.lg, paddingVertical: space.xxl - 4 }}>
+          <Txt v="caption" tertiary style={{ letterSpacing: 1 }}>RENDIMENTO ESTIMADO</Txt>
+          <Txt v="money" style={{ marginTop: space.sm, marginBottom: space.xs }} accessibilityLabel={`Rendimento bruto estimado: ${formatMoney(sal.grossCents)}`}>
             {formatMoney(sal.grossCents)}
           </Txt>
-          <Txt v="footnote" secondary>Valor bruto estimado com base nas suas definições</Txt>
+          <Txt v="footnote" tertiary>Valor bruto estimado com base nas suas definições</Txt>
           {sal.netCents !== null ? (
-            <View style={{ marginTop: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: t.surfaceAlt }}>
+            <View style={{ marginTop: space.lg, paddingTop: space.lg, borderTopWidth: 1, borderTopColor: t.separator }}>
               <Txt v="footnote" secondary>Líquido estimado (com os descontos que configurou)</Txt>
               <Txt v="title">{formatMoney(sal.netCents)}</Txt>
             </View>
@@ -53,7 +53,7 @@ export default function EarningsScreen() {
       </Animated.View>
 
       {sal.warnings.length > 0 ? (
-        <Card style={{ marginTop: space.md, backgroundColor: t.warningSoft }}>
+        <Card style={{ marginTop: space.lg, backgroundColor: t.warningSoft }}>
           {sal.warnings.map((w) => (
             <View key={w} style={{ flexDirection: 'row', marginBottom: 4 }}>
               <Info size={16} color={t.warning} style={{ marginTop: 2, marginRight: 8 }} />
@@ -65,16 +65,16 @@ export default function EarningsScreen() {
       ) : null}
 
       {/* Indicadores */}
-      <Card style={{ marginTop: space.md }}>
+      <Card style={{ marginTop: space.lg }}>
         <View style={{ flexDirection: 'row' }}>
           <Stat label="Horas trabalhadas" value={formatMinutes(h.workedMinutes)} />
           <Stat label="Dias trabalhados" value={String(h.workedDays)} />
         </View>
-        <View style={{ flexDirection: 'row', marginTop: space.lg }}>
+        <View style={{ flexDirection: 'row', marginTop: space.xl }}>
           <Stat label="Dias de folga" value={String(h.categoryDays.off)} />
           <Stat label="Turnos noturnos" value={String(h.nightShifts)} />
         </View>
-        <View style={{ flexDirection: 'row', marginTop: space.lg }}>
+        <View style={{ flexDirection: 'row', marginTop: space.xl }}>
           <Stat label="Suplementos" value={formatMoney(sal.supplementsTotalCents)} />
           <Stat label="Sem registo" value={`${h.unknownDays} dia${h.unknownDays === 1 ? '' : 's'}`} />
         </View>
@@ -92,11 +92,11 @@ export default function EarningsScreen() {
 
       {/* Distribuição por tipo */}
       {typeCounts.length > 0 ? (
-        <Card style={{ marginTop: space.md }}>
+        <Card style={{ marginTop: space.lg }}>
           <Txt v="headline" style={{ marginBottom: space.md }}>Turnos do mês</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {typeCounts.map(({ type, n }) => (
-              <View key={type.id} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: t.surfaceAlt, borderRadius: radius.pill, paddingRight: 12, padding: 3 }}>
+              <View key={type.id} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: t.surfaceAlt, borderRadius: radius.pill, paddingRight: 14, padding: 4 }}>
                 <ShiftBadge abbreviation={type.abbreviation} color={type.color} size="sm" />
                 <Txt v="subhead" style={{ marginLeft: 6 }}>{type.name} · {n}</Txt>
               </View>
@@ -110,7 +110,7 @@ export default function EarningsScreen() {
       ) : null}
 
       {/* Comparação */}
-      <Card style={{ marginTop: space.md }}>
+      <Card style={{ marginTop: space.lg }}>
         <Txt v="headline">Comparação com {MONTHS_PT[prev.m - 1].toLowerCase()}</Txt>
         {p.hours.entriesCount === 0 ? (
           <Txt v="callout" secondary style={{ marginTop: space.sm }}>Sem turnos registados em {MONTHS_PT[prev.m - 1].toLowerCase()} — não há base de comparação.</Txt>
@@ -135,7 +135,7 @@ export default function EarningsScreen() {
       </Card>
 
       {/* Detalhe do cálculo */}
-      <Txt v="footnote" secondary style={{ marginTop: space.xl, marginLeft: space.lg, marginBottom: space.sm }}>COMO FOI CALCULADO</Txt>
+      <Txt v="caption" tertiary style={{ marginTop: space.xxl, marginLeft: space.lg, marginBottom: space.sm + 2, letterSpacing: 1 }}>COMO FOI CALCULADO</Txt>
       <Card style={{ paddingVertical: space.sm }}>
         <Txt v="caption" tertiary style={{ marginVertical: space.sm }}>
           Valor/hora: {formatMoney(sal.hourlyRateCents)} — {sal.hourlyRateExplanation}
@@ -168,7 +168,7 @@ export default function EarningsScreen() {
 function BreakdownLine({ line, negative }: { line: Line; negative?: boolean }) {
   const t = useTheme();
   return (
-    <View style={{ paddingVertical: space.sm }} accessible accessibilityLabel={`${line.label}: ${formatMoney(line.amountCents)}. ${line.explanation}`}>
+    <View style={{ paddingVertical: space.md - 2 }} accessible accessibilityLabel={`${line.label}: ${formatMoney(line.amountCents)}. ${line.explanation}`}>
       <View style={{ flexDirection: 'row' }}>
         <Txt v="callout" style={{ flex: 1 }}>{line.label}</Txt>
         <Txt v="callout" color={negative ? t.danger : t.text} style={{ fontVariant: ['tabular-nums'] }}>

@@ -14,9 +14,9 @@ export function MonthSwitcher() {
   const go = (d: number) => { const n = shiftMonth(y, m, d); setMonth(n.y, n.m); };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm }}>
-      <IconButton label="Mês anterior" onPress={() => go(-1)} size={36}><ChevronLeft size={20} color={t.text} /></IconButton>
+      <IconButton label="Mês anterior" onPress={() => go(-1)} size={36}><ChevronLeft size={20} strokeWidth={1.75} color={t.text} /></IconButton>
       <Txt v="headline">{formatMonthYear(y, m)}</Txt>
-      <IconButton label="Mês seguinte" onPress={() => go(1)} size={36}><ChevronRight size={20} color={t.text} /></IconButton>
+      <IconButton label="Mês seguinte" onPress={() => go(1)} size={36}><ChevronRight size={20} strokeWidth={1.75} color={t.text} /></IconButton>
     </View>
   );
 }

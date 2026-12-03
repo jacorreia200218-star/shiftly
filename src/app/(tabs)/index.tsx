@@ -88,28 +88,28 @@ export default function CalendarScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       {/* Cabeçalho */}
-      <View style={{ paddingTop: insets.top + space.sm, paddingHorizontal: space.lg, paddingBottom: space.md }}>
+      <View style={{ paddingTop: insets.top + space.md, paddingHorizontal: space.lg, paddingBottom: space.lg }}>
         {mode === 'normal' ? (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Pressable onPress={() => setPickerOpen(true)} accessibilityRole="button" accessibilityLabel={`${MONTHS_PT[m - 1]} ${y}. Escolher mês`} style={{ flex: 1 }} hitSlop={8}>
-              <Txt v="footnote" secondary style={{ letterSpacing: 0.5 }}>{y}</Txt>
+              <Txt v="caption" tertiary style={{ letterSpacing: 1, marginBottom: 2 }}>{y}</Txt>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Txt v="largeTitle">{MONTHS_PT[m - 1]}</Txt>
-                <ChevronDown size={22} color={t.textTertiary} style={{ marginLeft: 4, marginTop: 4 }} />
+                <ChevronDown size={20} strokeWidth={1.75} color={t.textTertiary} style={{ marginLeft: 6, marginTop: 4 }} />
               </View>
             </Pressable>
             {undoCount > 0 ? (
-              <IconButton label="Desfazer" onPress={undo} style={{ marginRight: 6 }}><Undo2 size={19} color={t.accent} /></IconButton>
+              <IconButton label="Desfazer" onPress={undo} style={{ marginRight: 6 }}><Undo2 size={20} strokeWidth={1.75} color={t.accent} /></IconButton>
             ) : null}
             {!isCurrentMonth ? (
               <Pressable onPress={() => { haptic(); setMonth(parseISO(today).y, parseISO(today).m); }} accessibilityRole="button" accessibilityLabel="Ir para o mês atual"
-                style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: t.accentSoft, justifyContent: 'center', marginRight: 6 }}>
-                <Txt v="subhead" color={t.accent} style={{ fontWeight: '600' }}>Hoje</Txt>
+                style={{ height: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderColor: t.separator, justifyContent: 'center', marginRight: 6 }}>
+                <Txt v="footnote" color={t.text} style={{ fontWeight: '500' }}>Hoje</Txt>
               </Pressable>
             ) : null}
-            <IconButton label="Mês anterior" onPress={() => go(-1)} style={{ marginRight: 6 }}><ChevronLeft size={21} color={t.text} /></IconButton>
-            <IconButton label="Mês seguinte" onPress={() => go(1)} style={{ marginRight: 6 }}><ChevronRight size={21} color={t.text} /></IconButton>
-            <IconButton label="Mais opções" onPress={() => setMenuOpen(true)}><Ellipsis size={20} color={t.text} /></IconButton>
+            <IconButton label="Mês anterior" onPress={() => go(-1)} style={{ marginRight: 2 }}><ChevronLeft size={22} strokeWidth={1.75} color={t.text} /></IconButton>
+            <IconButton label="Mês seguinte" onPress={() => go(1)} style={{ marginRight: 2 }}><ChevronRight size={22} strokeWidth={1.75} color={t.text} /></IconButton>
+            <IconButton label="Mais opções" onPress={() => setMenuOpen(true)}><Ellipsis size={22} strokeWidth={1.75} color={t.text} /></IconButton>
           </View>
         ) : (
           <Animated.View entering={FadeIn} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 58 }}>
@@ -128,7 +128,7 @@ export default function CalendarScreen() {
       </View>
 
       {mode === 'normal' && hasDemo ? (
-        <Pressable onPress={() => router.push('/settings/data')} style={{ marginHorizontal: space.lg, marginBottom: space.sm, paddingVertical: 6, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: t.accentSoft }}>
+        <Pressable onPress={() => router.push('/settings/data')} style={{ marginHorizontal: space.lg, marginBottom: space.md, paddingVertical: 8, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: t.accentSoft }}>
           <Txt v="caption" color={t.accent}>Dados de exemplo — toque para remover</Txt>
         </Pressable>
       ) : null}

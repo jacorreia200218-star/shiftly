@@ -89,14 +89,14 @@ export default function StatsScreen() {
         onChange={setPeriod}
         options={[{ value: 'month', label: 'Mensal' }, { value: 'quarter', label: 'Trimestral' }, { value: 'year', label: 'Anual' }]}
       />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.md }}>
-        <IconButton label="Período anterior" onPress={() => move(-1)} size={36}><ChevronLeft size={20} color={t.text} /></IconButton>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.lg }}>
+        <IconButton label="Período anterior" onPress={() => move(-1)} size={36}><ChevronLeft size={20} strokeWidth={1.75} color={t.text} /></IconButton>
         <Txt v="headline">{title}</Txt>
-        <IconButton label="Período seguinte" onPress={() => move(1)} size={36}><ChevronRight size={20} color={t.text} /></IconButton>
+        <IconButton label="Período seguinte" onPress={() => move(1)} size={36}><ChevronRight size={20} strokeWidth={1.75} color={t.text} /></IconButton>
       </View>
 
       {period === 'month' && sums[0].alerts.length > 0 ? (
-        <Card style={{ marginTop: space.md, backgroundColor: t.warningSoft }}>
+        <Card style={{ marginTop: space.lg, backgroundColor: t.warningSoft }}>
           {sums[0].alerts.map((al) => (
             <View key={al.id} style={{ flexDirection: 'row', marginBottom: 6 }}>
               <TriangleAlert size={16} color={t.warning} style={{ marginTop: 2, marginRight: 8 }} />
@@ -111,21 +111,21 @@ export default function StatsScreen() {
       ) : null}
 
       {empty ? (
-        <Card style={{ marginTop: space.md }}>
+        <Card style={{ marginTop: space.lg }}>
           <EmptyState title="Sem turnos registados" message="Registe turnos no calendário para ver as estatísticas deste período." />
         </Card>
       ) : null}
 
-      <Card style={{ marginTop: space.md }}>
+      <Card style={{ marginTop: space.lg }}>
         <View style={{ flexDirection: 'row' }}>
           <Stat label="Total de horas" value={formatMinutes(totalMin)} />
           <Stat label="Média semanal" value={`${formatHoursDecimal(weeklyAvg)}h`} />
         </View>
-        <View style={{ flexDirection: 'row', marginTop: space.lg }}>
+        <View style={{ flexDirection: 'row', marginTop: space.xl }}>
           <Stat label="Dias trabalhados" value={String(totalDays)} />
           <Stat label="Folgas" value={String(totalOff)} />
         </View>
-        <View style={{ flexDirection: 'row', marginTop: space.lg }}>
+        <View style={{ flexDirection: 'row', marginTop: space.xl }}>
           <Stat label="Noites" value={String(nights)} />
           <Stat label="Suplementos" value={formatMoney(totalSupp)} />
         </View>
@@ -136,19 +136,19 @@ export default function StatsScreen() {
         ) : null}
       </Card>
 
-      <Card style={{ marginTop: space.md }}>
+      <Card style={{ marginTop: space.lg }}>
         <Txt v="headline" style={{ marginBottom: space.md }}>Horas por mês</Txt>
         <BarChart bars={chartBars((s) => s.hours.workedMinutes)} format={(v) => `${Math.round(v / 60)}h`} />
       </Card>
 
-      <Card style={{ marginTop: space.md }}>
+      <Card style={{ marginTop: space.lg }}>
         <Txt v="headline" style={{ marginBottom: space.md }}>Evolução dos rendimentos</Txt>
         <BarChart bars={chartBars((s) => s.salary.grossCents)} format={(v) => `${Math.round(v / 100)}€`} />
         <Txt v="caption" tertiary style={{ marginTop: space.sm }}>Valores brutos estimados, recalculados com as regras atuais.</Txt>
       </Card>
 
       {typeRows.length > 0 ? (
-        <Card style={{ marginTop: space.md }}>
+        <Card style={{ marginTop: space.lg }}>
           <Txt v="headline" style={{ marginBottom: space.md }}>Distribuição por tipo de turno</Txt>
           {typeRows.map(({ t: st, n }) => (
             <HBar key={st!.id} label={`${st!.abbreviation} · ${st!.name}`} value={n} max={maxType} color={st!.color} right={String(n)} />
@@ -156,7 +156,7 @@ export default function StatsScreen() {
         </Card>
       ) : null}
 
-      <Card style={{ marginTop: space.md }}>
+      <Card style={{ marginTop: space.lg }}>
         <Txt v="headline" style={{ marginBottom: space.md }}>Estado dos dias</Txt>
         {(Object.keys(byCat) as DayCategory[]).filter((k) => byCat[k] > 0).map((k) => (
           <HBar key={k} label={CATEGORY_LABEL[k]} value={byCat[k]} max={calendarDays} color={k === 'work' ? t.accent : k === 'off' ? '#6CC58C' : '#B0B3B8'} right={`${byCat[k]} dias`} />
