@@ -46,7 +46,14 @@ export default function SupplementEditor() {
   const isOT = r.kind === 'overtime';
   const hourly = effectiveHourlyRate(settings).cents;
 
-  const example = r.calculationType === 'percentage'
+  const isRate = r.calculationType === 'rate';
+  // Ao indicar um valor pela primeira vez, o suplemento fica ativo.
+  const commitValue = (value: number) => set({ value, enabled: value > 0 && r.value === 0 ? true : r.enabled });
+  const example = isRate
+    ? (isOT && settings.salary.paymentModel === 'monthly'
+      ? `Cada hora extra é paga a ${formatMoney(r.value)}.`
+      : `Estas horas passam a valer ${formatMoney(r.value)}/h. Como a hora normal (${formatMoney(hourly)}) já está paga, soma ${formatMoney(Math.max(0, r.value - hourly))} por hora.`)
+    : r.calculationType === 'percentage'
     ? (r.application === 'perShift' && !isOT ? `Num turno de 8h: ${formatMoney(amountForMinutesPct(480, hourly, r.value))}` : `1 hora: ${formatMoney(amountForMinutesPct(60, hourly, r.value))} (valor/hora atual ${formatMoney(hourly)})`)
     : (r.application === 'perShift' && !isOT ? `Por turno: ${formatMoney(r.value)}` : `1 hora: ${formatMoney(amountForMinutes(60, r.value))}`);
 
@@ -73,24 +80,30 @@ export default function SupplementEditor() {
 
       <View style={{ marginTop: space.xl }}>
         <Txt v="footnote" secondary style={{ marginLeft: space.lg, marginBottom: space.sm }}>CÁLCULO</Txt>
-        <Segmented value={r.calculationType} onChange={(calculationType) => set({ calculationType, value: 0 })}
-          options={[{ value: 'percentage', label: 'Percentagem' }, { value: 'fixed', label: 'Valor fixo' }]} />
-        {!isOT ? (
+        <Segmented value={r.calculationType} onChange={(calculationType) => set({ calculationType, value: 0, ...(calculationType === 'rate' ? { application: 'perHour' as const } : null) })}
+          options={[{ value: 'rate', label: 'Preço/hora' }, { value: 'percentage', label: 'Percentagem' }, { value: 'fixed', label: 'Valor extra' }]} />
+        {!isOT && !isRate ? (
           <Segmented style={{ marginTop: space.sm }} value={r.application} onChange={(application) => set({ application })}
             options={[{ value: 'perHour', label: 'Por hora' }, { value: 'perShift', label: 'Por turno' }]} />
         ) : null}
       </View>
       <Section footer={
-        isOT
+        isRate
+          ? (isOT
+            ? 'Preço de cada hora extra. Conta as horas dos turnos marcados como "Horas extra" e, se ativo no contrato, as horas acima da referência mensal.'
+            : 'Preço por hora para as horas que cumprem as condições abaixo (ex.: noite, sábado, domingo ou feriado).')
+          : isOT
           ? 'Valor pago por cada hora extra. No modelo mensal as horas extra não estão incluídas no salário base (ex.: 125 % = hora + acréscimo); no modelo por horas já estão pagas pelo valor/hora (indique só o acréscimo).'
           : r.application === 'perHour'
             ? 'Aplica-se às horas trabalhadas que cumprem as condições abaixo.'
             : 'Aplica-se uma única vez por turno que cumpra as condições (evita pagar o mesmo suplemento por cada hora).'
       }>
-        {r.calculationType === 'percentage' ? (
-          <NumberFieldRow label={r.application === 'perShift' && !isOT ? '% do valor do turno' : '% do valor/hora'} suffix="%" value={r.value} {...percentField} onCommit={(value) => set({ value })} />
+        {isRate ? (
+          <NumberFieldRow label={isOT ? 'Preço por hora extra' : 'Preço por hora'} suffix="€" value={r.value} {...moneyField} onCommit={commitValue} />
+        ) : r.calculationType === 'percentage' ? (
+          <NumberFieldRow label={r.application === 'perShift' && !isOT ? '% do valor do turno' : '% do valor/hora'} suffix="%" value={r.value} {...percentField} onCommit={commitValue} />
         ) : (
-          <NumberFieldRow label={r.application === 'perShift' && !isOT ? 'Valor por turno' : 'Valor por hora'} suffix="€" value={r.value} {...moneyField} onCommit={(value) => set({ value })} />
+          <NumberFieldRow label={r.application === 'perShift' && !isOT ? 'Valor por turno' : 'Valor por hora'} suffix="€" value={r.value} {...moneyField} onCommit={commitValue} />
         )}
         <View style={{ paddingHorizontal: space.lg, paddingVertical: space.md }}>
           <Txt v="footnote" secondary>{example}</Txt>

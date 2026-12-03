@@ -74,8 +74,9 @@ function App() {
         <Stack.Screen name="settings/profile" options={{ title: 'Perfil' }} />
         <Stack.Screen name="settings/shift-types" options={{ title: 'Tipos de turno' }} />
         <Stack.Screen name="settings/shift-type/[id]" options={{ title: 'Tipo de turno' }} />
+        <Stack.Screen name="settings/shift-combo" options={{ title: 'Turno combinado' }} />
         <Stack.Screen name="settings/salary" options={{ title: 'Remuneração' }} />
-        <Stack.Screen name="settings/supplements" options={{ title: 'Suplementos' }} />
+        <Stack.Screen name="settings/supplements" options={{ title: 'Suplementos e horas extra' }} />
         <Stack.Screen name="settings/supplement/[id]" options={{ title: 'Suplemento' }} />
         <Stack.Screen name="settings/meal" options={{ title: 'Subsídio de alimentação' }} />
         <Stack.Screen name="settings/adjustments" options={{ title: 'Abonos e descontos' }} />

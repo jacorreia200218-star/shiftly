@@ -76,7 +76,7 @@ export default function EarningsScreen() {
         </View>
         <View style={{ flexDirection: 'row', marginTop: space.xl }}>
           <Stat label="Suplementos" value={formatMoney(sal.supplementsTotalCents)} />
-          <Stat label="Sem registo" value={`${h.unknownDays} dia${h.unknownDays === 1 ? '' : 's'}`} />
+          <Stat label="Horas extra" value={formatMinutes(h.extraMinutes + h.overtimeMinutes)} hint={sal.overtime?.amountCents ? formatMoney(sal.overtime.amountCents) : undefined} />
         </View>
         {h.referenceMinutes > 0 ? (
           <View style={{ marginTop: space.lg }}>

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Combine, Plus } from 'lucide-react-native';
 import React from 'react';
 import { View } from 'react-native';
 
@@ -37,7 +37,7 @@ export default function ShiftTypesScreen() {
           <Row
             key={st.id}
             label={st.name}
-            detail={describe(st.defaultPeriods)}
+            detail={`${describe(st.defaultPeriods)}${st.isOvertime ? ' · horas extra' : ''}`}
             left={<ShiftBadge abbreviation={st.abbreviation} color={st.color} />}
             onPress={() => router.push({ pathname: '/settings/shift-type/[id]', params: { id: st.id } })}
             right={
@@ -50,6 +50,7 @@ export default function ShiftTypesScreen() {
         ))}
       </Section>
       <Button title="Novo tipo de turno" kind="secondary" icon={<Plus size={18} color={t.accent} />} onPress={() => router.push({ pathname: '/settings/shift-type/[id]', params: { id: 'new' } })} style={{ marginTop: space.lg }} />
+      <Button title="Combinar turnos (ex.: Tarde + Noite)" kind="plain" icon={<Combine size={18} color={t.accent} />} onPress={() => router.push('/settings/shift-combo')} style={{ marginTop: space.sm }} />
       {archived.length ? (
         <Section title="Arquivados" footer="Tipos removidos que ainda têm turnos registados. Pode reativá-los.">
           {archived.map((st) => (

@@ -94,7 +94,16 @@ export function roundMinutes(minutes: number, rule: Pick<SupplementRule, 'roundi
 }
 
 function perHourValue(rule: SupplementRule, hourly: Cents): number {
+  if (rule.calculationType === 'rate') return Math.max(0, rule.value - hourly);
   return rule.calculationType === 'percentage' ? (hourly * rule.value) / 10000 : rule.value;
+}
+
+/**
+ * Valor por hora "preço próprio": como as horas normais já são pagas (no salário
+ * base ou pelo valor/hora), paga-se a diferença entre o preço indicado e o valor/hora.
+ */
+function ratePremium(rule: SupplementRule, hourly: Cents): Cents {
+  return Math.max(0, rule.value - hourly);
 }
 
 /** Minutos elegíveis por regra "por hora" para uma entrada (antes de arredondamento). */
@@ -186,7 +195,7 @@ export function computeSalary(params: {
       if (!entryMatchesShiftRule(e, r, holidays)) continue;
       const cur = shiftsByRule.get(r.id) ?? { count: 0, amount: 0 };
       cur.count++;
-      cur.amount += r.calculationType === 'fixed' ? r.value : applyBps(amountForMinutes(entryNetMinutes(e), hourly), r.value);
+      cur.amount += r.calculationType !== 'percentage' ? r.value : applyBps(amountForMinutes(entryNetMinutes(e), hourly), r.value);
       shiftsByRule.set(r.id, cur);
     }
   }
@@ -195,10 +204,13 @@ export function computeSalary(params: {
     if (r.application === 'perHour') {
       const mins = minutesByRule.get(r.id) ?? 0;
       if (mins <= 0) continue;
-      const amount = r.calculationType === 'percentage' ? amountForMinutesPct(mins, hourly, r.value) : amountForMinutes(mins, r.value);
+      const amount = r.calculationType === 'percentage' ? amountForMinutesPct(mins, hourly, r.value)
+        : amountForMinutes(mins, r.calculationType === 'rate' ? ratePremium(r, hourly) : r.value);
       const expl = r.calculationType === 'percentage'
         ? `${formatMinutes(mins)} × ${formatPercent(r.value)} × ${formatMoney(hourly)}/h`
-        : `${formatMinutes(mins)} × ${formatMoney(r.value)}/h`;
+        : r.calculationType === 'rate'
+          ? `${formatMinutes(mins)} a ${formatMoney(r.value)}/h (${formatMoney(ratePremium(r, hourly))}/h acima do valor/hora normal)`
+          : `${formatMinutes(mins)} × ${formatMoney(r.value)}/h`;
       supplements.push({ id: r.id, label: r.name, kind: r.kind, minutes: mins, amountCents: amount, explanation: expl });
     } else {
       const s = shiftsByRule.get(r.id);
@@ -209,26 +221,37 @@ export function computeSalary(params: {
       supplements.push({ id: r.id, label: r.name, kind: r.kind, shifts: s.count, amountCents: s.amount, explanation: expl });
     }
   }
-  if ((hours.workedMinutes > 0) && !hourly && enabledRules.some((r) => r.calculationType === 'percentage')) {
+  if ((hours.workedMinutes > 0) && !hourly && enabledRules.some((r) => r.calculationType !== 'fixed')) {
     warnings.push('Há suplementos em percentagem, mas o valor/hora é 0 €.');
   }
   const supplementsTotal = supplements.reduce((s, l) => s + l.amountCents, 0);
 
   // --- Horas extraordinárias
   let overtime: Line | null = null;
-  if (hours.overtimeMinutes > 0) {
+  const otMinutes = hours.overtimeMinutes + hours.extraMinutes;
+  const otSource = [
+    hours.extraMinutes > 0 ? `${formatMinutes(hours.extraMinutes)} em turnos de horas extra` : '',
+    hours.overtimeMinutes > 0 ? `${formatMinutes(hours.overtimeMinutes)} acima da referência` : '',
+  ].filter(Boolean).join(' + ');
+  if (otMinutes > 0) {
     const otRules = rules.filter((r) => r.enabled && r.kind === 'overtime');
     if (otRules.length === 0) {
       overtime = {
-        id: 'overtime', label: 'Horas extraordinárias', amountCents: 0, minutes: hours.overtimeMinutes,
-        explanation: `${formatMinutes(hours.overtimeMinutes)} acima da referência — sem regra de pagamento configurada`,
+        id: 'overtime', label: 'Horas extraordinárias', amountCents: 0, minutes: otMinutes,
+        explanation: `${otSource} — sem valor configurado (Definições › Suplementos › Horas extraordinárias)`,
       };
+      warnings.push('Tem horas extra, mas o valor das horas extra ainda não está ativo.');
     } else {
       let amount = 0;
       const parts: string[] = [];
       for (const r of otRules) {
-        const mins = roundMinutes(hours.overtimeMinutes, r);
-        if (r.calculationType === 'percentage') {
+        const mins = roundMinutes(otMinutes, r);
+        if (r.calculationType === 'rate') {
+          // No modelo mensal as horas extra não estão no salário base: paga-se o preço inteiro.
+          const perHour = model === 'monthly' ? r.value : ratePremium(r, hourly);
+          amount += amountForMinutes(mins, perHour);
+          parts.push(`${formatMinutes(mins)} × ${formatMoney(perHour)}/h`);
+        } else if (r.calculationType === 'percentage') {
           amount += amountForMinutesPct(mins, hourly, r.value);
           parts.push(`${formatMinutes(mins)} × ${formatPercent(r.value)} × ${formatMoney(hourly)}/h`);
         } else {
@@ -236,7 +259,7 @@ export function computeSalary(params: {
           parts.push(`${formatMinutes(mins)} × ${formatMoney(r.value)}/h`);
         }
       }
-      overtime = { id: 'overtime', label: 'Horas extraordinárias', amountCents: amount, minutes: hours.overtimeMinutes, explanation: parts.join(' + ') };
+      overtime = { id: 'overtime', label: 'Horas extraordinárias', amountCents: amount, minutes: otMinutes, explanation: `${otSource}: ${parts.join(' + ')}` };
     }
   }
 

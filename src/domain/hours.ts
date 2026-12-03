@@ -112,7 +112,10 @@ export interface MonthHours {
   sundayMinutes: number;
   holidayMinutes: number;
   referenceMinutes: number;
+  /** Horas acima da referência (sem contar os turnos de horas extra). */
   overtimeMinutes: number;
+  /** Horas de turnos marcados como horas extra (pagas à parte). */
+  extraMinutes: number;
   /** Datas com registos */
   entriesCount: number;
 }
@@ -170,7 +173,7 @@ export function computeMonthHours(params: {
     workedMinutes: 0, paidMinutes: 0, workedDays: 0,
     countsByType: {}, categoryDays: emptyCategories(), unknownDays: 0,
     nightShifts: 0, weekendMinutes: 0, saturdayMinutes: 0, sundayMinutes: 0, holidayMinutes: 0,
-    referenceMinutes: 0, overtimeMinutes: 0, entriesCount: entries.length,
+    referenceMinutes: 0, overtimeMinutes: 0, extraMinutes: 0, entriesCount: entries.length,
   };
   const workedDates = new Set<ISODate>();
   const catDates: Record<DayCategory, Set<ISODate>> = {
@@ -190,6 +193,7 @@ export function computeMonthHours(params: {
     const net = entryNetMinutes(e);
     if (t.countsAsWork) {
       res.workedMinutes += net;
+      if (t.isOvertime) res.extraMinutes += net;
       if (net > 0 || e.periods.length === 0) workedDates.add(e.date);
       if (t.isNight) res.nightShifts++;
       for (const [d, mins] of netMinutesByCalendarDay(e)) {
@@ -202,6 +206,7 @@ export function computeMonthHours(params: {
     if (t.isPaid || t.countsAsWork) res.paidMinutes += net;
   }
   res.workedMinutes = Math.round(res.workedMinutes);
+  res.extraMinutes = Math.round(res.extraMinutes);
   res.saturdayMinutes = Math.round(res.saturdayMinutes);
   res.sundayMinutes = Math.round(res.sundayMinutes);
   res.weekendMinutes = res.saturdayMinutes + res.sundayMinutes;
@@ -210,7 +215,7 @@ export function computeMonthHours(params: {
   for (const k of Object.keys(catDates) as DayCategory[]) res.categoryDays[k] = catDates[k].size;
   res.unknownDays = daysInMonth(year, month) - datesWithEntries.size;
   res.referenceMinutes = referenceMinutes(contract, year, month, holidays, absenceDates);
-  res.overtimeMinutes = contract.overtimeEnabled ? Math.max(0, res.workedMinutes - res.referenceMinutes) : 0;
+  res.overtimeMinutes = contract.overtimeEnabled ? Math.max(0, res.workedMinutes - res.extraMinutes - res.referenceMinutes) : 0;
   return res;
 }
 

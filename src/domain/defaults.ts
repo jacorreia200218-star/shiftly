@@ -14,10 +14,12 @@ export function defaultShiftTypes(): ShiftType[] {
     { id: 'st_t', name: 'Tarde', abbreviation: 'T', color: '#5AA9E6', category: 'work', defaultPeriods: [{ start: '16:00', end: '00:00', breakMinutes: 0 }], countsAsWork: true, isPaid: true, isNight: false, order: 1, ...base },
     { id: 'st_mt', name: 'Manhã + Tarde', abbreviation: 'M+T', color: '#A78BFA', category: 'work', defaultPeriods: [{ start: '08:00', end: '00:00', breakMinutes: 0 }], countsAsWork: true, isPaid: true, isNight: false, order: 2, ...base },
     { id: 'st_n', name: 'Noite', abbreviation: 'N', color: '#3B4A8C', category: 'work', defaultPeriods: [{ start: '00:00', end: '08:00', breakMinutes: 0 }], countsAsWork: true, isPaid: true, isNight: true, order: 3, ...base },
-    { id: 'st_f', name: 'Folga', abbreviation: 'F', color: '#6CC58C', category: 'off', defaultPeriods: [], countsAsWork: false, isPaid: false, isNight: false, order: 4, ...base },
-    { id: 'st_fer', name: 'Férias', abbreviation: 'FER', color: '#F29BB8', category: 'vacation', defaultPeriods: [], countsAsWork: false, isPaid: true, isNight: false, order: 5, ...base },
-    { id: 'st_bh', name: 'Banco de horas', abbreviation: 'BH', color: '#9AA5B1', category: 'hourBank', defaultPeriods: [], countsAsWork: false, isPaid: false, isNight: false, order: 6, ...base },
-    { id: 'st_out', name: 'Outro', abbreviation: 'OUT', color: '#B0B3B8', category: 'other', defaultPeriods: [], countsAsWork: false, isPaid: false, isNight: false, order: 7, ...base },
+    { id: 'st_tn', name: 'Tarde + Noite', abbreviation: 'T+N', color: '#818CF8', category: 'work', defaultPeriods: [{ start: '16:00', end: '00:00', breakMinutes: 0 }, { start: '00:00', end: '08:00', breakMinutes: 0 }], countsAsWork: true, isPaid: true, isNight: true, order: 4, ...base },
+    { id: 'st_nm', name: 'Noite + Manhã', abbreviation: 'N+M', color: '#4FB6B0', category: 'work', defaultPeriods: [{ start: '00:00', end: '08:00', breakMinutes: 0 }, { start: '08:00', end: '16:00', breakMinutes: 0 }], countsAsWork: true, isPaid: true, isNight: true, order: 5, ...base },
+    { id: 'st_f', name: 'Folga', abbreviation: 'F', color: '#6CC58C', category: 'off', defaultPeriods: [], countsAsWork: false, isPaid: false, isNight: false, order: 6, ...base },
+    { id: 'st_fer', name: 'Férias', abbreviation: 'FER', color: '#F29BB8', category: 'vacation', defaultPeriods: [], countsAsWork: false, isPaid: true, isNight: false, order: 7, ...base },
+    { id: 'st_bh', name: 'Banco de horas', abbreviation: 'BH', color: '#9AA5B1', category: 'hourBank', defaultPeriods: [], countsAsWork: false, isPaid: false, isNight: false, order: 8, ...base },
+    { id: 'st_out', name: 'Outro', abbreviation: 'OUT', color: '#B0B3B8', category: 'other', defaultPeriods: [], countsAsWork: false, isPaid: false, isNight: false, order: 9, ...base },
   ];
 }
 

@@ -24,6 +24,7 @@ export const intField = {
 
 export function describeRule(r: SupplementRule): string {
   const v = r.calculationType === 'percentage' ? formatPercent(r.value) : formatMoney(r.value);
+  if (r.calculationType === 'rate') return `${v}/hora${r.kind === 'overtime' ? ' extra' : ''}${r.startTime && r.endTime && r.kind !== 'overtime' ? ` · ${r.startTime}–${r.endTime}` : ''}`;
   const unit = r.kind === 'overtime' ? ' por hora extra' : r.application === 'perHour' ? (r.calculationType === 'percentage' ? ' do valor/hora' : '/hora') : ' por turno';
   const win = r.startTime && r.endTime && r.kind !== 'overtime' ? ` · ${r.startTime}–${r.endTime}` : '';
   return `${v}${unit}${win}`;

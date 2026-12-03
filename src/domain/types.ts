@@ -46,6 +46,8 @@ export interface ShiftType {
   isPaid: boolean;
   /** Conta como turno noturno nos resumos. */
   isNight: boolean;
+  /** Horas extra: as horas deste turno são pagas à parte pela regra de horas extra. */
+  isOvertime?: boolean;
   order: number;
   archived: boolean;
   updatedAt: string;
@@ -75,7 +77,8 @@ export interface SalarySettings {
 }
 
 export type SupplementKind = 'night' | 'saturday' | 'sunday' | 'holiday' | 'overtime' | 'other';
-export type CalculationType = 'percentage' | 'fixed';
+/** percentage: % do valor/hora; fixed: € a somar (por hora ou por turno); rate: preço/hora próprio para estas horas. */
+export type CalculationType = 'percentage' | 'fixed' | 'rate';
 export type Application = 'perHour' | 'perShift';
 export type RoundingMode = 'none' | 'down' | 'nearest' | 'up';
 export type HolidayFilter = 'any' | 'only' | 'exclude';

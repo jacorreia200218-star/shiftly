@@ -104,6 +104,9 @@ export default function ShiftTypeEditor() {
         <ToggleRow label="Conta como horas trabalhadas" value={draft.countsAsWork} onChange={(countsAsWork) => set({ countsAsWork })} />
         <ToggleRow label="Remunerado" detail="No modelo por horas, as horas deste tipo são pagas mesmo que não contem como trabalho (ex.: férias)." value={draft.isPaid} onChange={(isPaid) => set({ isPaid })} />
         <ToggleRow label="Turno noturno" detail="Conta nos resumos como turno noturno." value={draft.isNight} onChange={(isNight) => set({ isNight })} />
+        {draft.countsAsWork ? (
+          <ToggleRow label="Horas extra" detail="As horas deste turno são pagas à parte, ao preço das horas extra (Definições › Suplementos)." value={!!draft.isOvertime} onChange={(isOvertime) => set({ isOvertime })} />
+        ) : null}
       </Section>
 
       <Txt v="footnote" secondary style={{ marginTop: space.xl, marginLeft: space.lg, marginBottom: space.sm }}>HORÁRIO PREDEFINIDO</Txt>

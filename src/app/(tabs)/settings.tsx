@@ -45,7 +45,7 @@ export default function SettingsScreen() {
           left={<Icon><Euro {...ic} /></Icon>}
           onPress={() => router.push('/settings/salary')}
         />
-        <Row label="Suplementos" value={supplements ? `${supplements} ${supplements === 1 ? 'ativo' : 'ativos'}` : 'Nenhum ativo'} left={<Icon><Percent {...ic} /></Icon>} onPress={() => router.push('/settings/supplements')} />
+        <Row label="Suplementos e horas extra" detail="Noite, fins de semana, feriados" value={supplements ? `${supplements} ${supplements === 1 ? 'ativo' : 'ativos'}` : 'Nenhum ativo'} left={<Icon><Percent {...ic} /></Icon>} onPress={() => router.push('/settings/supplements')} />
         <Row label="Subsídio de alimentação" value={settings.meal.enabled ? `${formatMoney(settings.meal.dailyCents)}/dia` : 'Desativado'} left={<Icon><Utensils {...ic} /></Icon>} onPress={() => router.push('/settings/meal')} />
         <Row label="Abonos e descontos" value={settings.adjustments.length ? String(settings.adjustments.length) : undefined} left={<Icon><Wallet {...ic} /></Icon>} onPress={() => router.push('/settings/adjustments')} />
       </Section>

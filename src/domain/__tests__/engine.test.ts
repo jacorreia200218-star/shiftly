@@ -318,3 +318,44 @@ describe('utilitários', () => {
     expect(s.alerts.some((a) => a.kind === 'rest')).toBe(true);
   });
 });
+
+describe('turnos combinados, preço/hora e horas extra', () => {
+  test('T+N (16:00–00:00 + 00:00–08:00) conta 16h e passa para o dia seguinte', () => {
+    const e = entry('2026-12-05', 'st_tn', [P('16:00', '00:00'), P('00:00', '08:00')]);
+    expect(entryNetMinutes(e)).toBe(960);
+    const byDay = netMinutesByCalendarDay(e);
+    expect(byDay.get('2026-12-05')).toBe(480); // sábado
+    expect(byDay.get('2026-12-06')).toBe(480); // domingo
+  });
+
+  test('preço/hora próprio ao domingo paga a diferença para o valor/hora normal', () => {
+    const d = data([entry('2026-12-06', 'st_m', [P('08:00', '16:00')])], (s, rules) => {
+      s.salary = { ...s.salary, paymentModel: 'hourly', hourlyRateMode: 'manual', hourlyRateCents: 1000 };
+      Object.assign(rule(rules, 'sup_sun'), { enabled: true, calculationType: 'rate', value: 1500 });
+    });
+    const s = computeMonthSummary(d, 2026, 12);
+    expect(s.salary.base.amountCents).toBe(8000);
+    expect(s.salary.supplements.find((l) => l.id === 'sup_sun')?.amountCents).toBe(4000);
+    expect(s.salary.grossCents).toBe(12000); // 8h × 15 €
+  });
+
+  test('turno de horas extra é pago à parte no modelo mensal', () => {
+    const d = data([entry('2026-12-02', 'st_x', [P('08:00', '16:00')])], (s, rules) => {
+      s.salary = { ...s.salary, paymentModel: 'monthly', baseSalaryCents: 100000 };
+      Object.assign(rule(rules, 'sup_ot'), { enabled: true, calculationType: 'rate', value: 1200 });
+    });
+    d.shiftTypes.push({ ...d.shiftTypes[0], id: 'st_x', name: 'Manhã extra', abbreviation: 'MX', isOvertime: true });
+    const s = computeMonthSummary(d, 2026, 12);
+    expect(s.hours.extraMinutes).toBe(480);
+    expect(s.salary.overtime?.amountCents).toBe(9600); // 8h × 12 €
+    expect(s.salary.grossCents).toBe(100000 + 9600);
+  });
+
+  test('horas extra sem valor configurado geram aviso e não inventam valores', () => {
+    const d = data([entry('2026-12-02', 'st_x', [P('08:00', '12:00')])]);
+    d.shiftTypes.push({ ...d.shiftTypes[0], id: 'st_x', isOvertime: true });
+    const s = computeMonthSummary(d, 2026, 12);
+    expect(s.salary.overtime?.amountCents).toBe(0);
+    expect(s.salary.warnings.some((w) => w.includes('horas extra'))).toBe(true);
+  });
+});

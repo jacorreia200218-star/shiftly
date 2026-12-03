@@ -14,7 +14,7 @@ describe('estado e persistência', () => {
     const { store } = await fresh();
     const s = store.getState();
     expect(s.ready).toBe(true);
-    expect(s.shiftTypes.map((t) => t.abbreviation)).toEqual(['M', 'T', 'M+T', 'N', 'F', 'FER', 'BH', 'OUT']);
+    expect(s.shiftTypes.map((t) => t.abbreviation)).toEqual(['M', 'T', 'M+T', 'N', 'T+N', 'N+M', 'F', 'FER', 'BH', 'OUT']);
     expect(s.entries).toHaveLength(0);
   });
 

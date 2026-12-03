@@ -15,7 +15,7 @@ export default function SupplementsScreen() {
     <Screen>
       <Section
         title="Suplementos"
-        footer="Os suplementos começam desativados e com valor 0. Defina os valores e condições de acordo com o seu contrato — a aplicação não assume nenhuma regra."
+        footer="Para cada um pode indicar um preço/hora próprio (ex.: domingo a 15 €/h), uma percentagem do valor/hora ou um valor extra. Começam desativados e com valor 0 — a aplicação não assume nenhuma regra. As horas extra incluem os turnos marcados como «Horas extra» em Tipos de turno."
       >
         {rules.map((r) => (
           <Row
