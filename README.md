@@ -1,5 +1,9 @@
 # Shiftly — Nurse Planner
 
+## 👉 [ABRIR A APP SHIFTLY](https://jacorreia200218-star.github.io/shiftly/)
+
+*(no iPhone: abrir no Safari › Partilhar › Adicionar ao ecrã principal)*
+
 Aplicação iOS (React Native + Expo) para organizar turnos, contar horas e estimar o salário mensal. Funciona sem internet; todos os dados ficam no iPhone (SQLite).
 
 ## Usar no iPhone sem computador (versão web)
